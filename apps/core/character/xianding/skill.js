@@ -718,9 +718,7 @@ const skills = {
 	dcsbjianwei: {
 		audio: 2,
 		forced: true,
-		trigger: {
-			global: "gameDrawBegin",
-		},
+		trigger: { global: "gameDrawBegin" },
 		async content(event, trigger, player) {
 			const me = player;
 			const numx = trigger.num;
@@ -733,10 +731,9 @@ const skills = {
 		group: "dcsbjianwei_draw",
 		subSkill: {
 			draw: {
+				audio: "dcsbjianwei",
 				forced: true,
-				trigger: {
-					player: "phaseDrawBegin2",
-				},
+				trigger: { player: "phaseDrawBegin2" },
 				filter(event, player) {
 					return player.countCards("h") < 2;
 				},
@@ -748,25 +745,25 @@ const skills = {
 	},
 	dcsbjuzhan: {
 		audio: 2,
-		usable: 1,
 		trigger: {
 			player: "useCardToPlayered",
 			global: "useCardAfter",
 		},
+		usable: 1,
 		filter(event, player, name) {
 			const card = event.card;
 			if (get.name(card) !== "sha" && get.type(card) !== "trick") {
 				return false;
 			}
 			if (name === "useCardToPlayered") {
-				return event.isFirstTarget && player.countCards("h") >= player.hp && player.countDiscardableCards(player, "h");
+				return event.isFirstTarget && player.countCards("h") >= player.getHp() && player.hasDiscardableCards(player, "h");
 			} else {
 				if (!event.targets?.includes(player) || event.player === player) {
 					return false;
 				}
 				return (
-					player.countCards("h") <= player.hp &&
-					player.countCards("h", card0 => {
+					player.countCards("h") <= player.getHp() &&
+					player.hasCards("h", card0 => {
 						return player.canUse(get.autoViewAs({ name: card.name, nature: card.nature }, [card0]), event.player, false, false);
 					})
 				);
